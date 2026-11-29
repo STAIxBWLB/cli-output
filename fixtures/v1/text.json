@@ -44,5 +44,10 @@
       "singleLine": true
     },
     "expected": "ab end"
+  },
+  {
+    "id": "esc-before-astral",
+    "input": "a\u001b👩b",
+    "expected": "ab"
   }
 ]
