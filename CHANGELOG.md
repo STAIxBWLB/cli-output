@@ -2,7 +2,7 @@
 
 Notable changes to `@staix/cli-output`. During 0.x a breaking API or token change is a minor release and anything else is a patch (#5). Each release is published from its `v<version>` tag through npm trusted publishing.
 
-## Unreleased
+## 0.1.5 - 2026-11-29
 
 - **Added**
   - Rust 1.93 crate `staix-cli-output` with the v1 tokens and shared conformance fixtures. (issue #41)
