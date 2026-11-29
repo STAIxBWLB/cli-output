@@ -1,0 +1,142 @@
+[
+  {
+    "id": "ascii",
+    "text": "plain",
+    "cells": 5
+  },
+  {
+    "id": "ansi-sgr",
+    "text": "a\u001b[31mb",
+    "cells": 2
+  },
+  {
+    "id": "ansi-character-set",
+    "text": "a\u001b(Bb",
+    "cells": 2
+  },
+  {
+    "id": "ansi-c1-osc",
+    "text": "a0;title\u0007b",
+    "cells": 2
+  },
+  {
+    "id": "hangul",
+    "text": "한글",
+    "cells": 4
+  },
+  {
+    "id": "hangul-jamo",
+    "text": "각",
+    "cells": 2
+  },
+  {
+    "id": "jamo-v",
+    "text": "ᅡ",
+    "cells": 0
+  },
+  {
+    "id": "jamo-t",
+    "text": "ᆨ",
+    "cells": 0
+  },
+  {
+    "id": "ambiguous",
+    "text": "✓ ✗ ⚠ → ▸",
+    "cells": 9
+  },
+  {
+    "id": "combining",
+    "text": "á",
+    "cells": 1
+  },
+  {
+    "id": "combining-only",
+    "text": "́",
+    "cells": 0
+  },
+  {
+    "id": "emoji-zwj",
+    "text": "👩‍💻",
+    "cells": 2
+  },
+  {
+    "id": "emoji-family",
+    "text": "👨‍👩‍👧‍👦",
+    "cells": 2
+  },
+  {
+    "id": "flag",
+    "text": "🇰🇷",
+    "cells": 2
+  },
+  {
+    "id": "regional",
+    "text": "🇰",
+    "cells": 1
+  },
+  {
+    "id": "flag-and-regional",
+    "text": "🇰🇷🇺",
+    "cells": 3
+  },
+  {
+    "id": "vs16",
+    "text": "✈️",
+    "cells": 2
+  },
+  {
+    "id": "vs15",
+    "text": "✈︎",
+    "cells": 1
+  },
+  {
+    "id": "keycap",
+    "text": "1️⃣",
+    "cells": 2
+  },
+  {
+    "id": "modifier",
+    "text": "👩🏻",
+    "cells": 2
+  },
+  {
+    "id": "detached-modifier",
+    "text": "😀🏻",
+    "cells": 4
+  },
+  {
+    "id": "separated-modifier",
+    "text": "👨́🏻",
+    "cells": 4
+  },
+  {
+    "id": "emoji-with-trailing-joiner",
+    "text": "☀‍",
+    "cells": 2
+  },
+  {
+    "id": "regional-with-mark",
+    "text": "🇰́",
+    "cells": 2
+  },
+  {
+    "id": "keycap-after-vs16",
+    "text": "©️⃣",
+    "cells": 2
+  },
+  {
+    "id": "keycap-after-combining-mark",
+    "text": "á⃣",
+    "cells": 2
+  },
+  {
+    "id": "non-emoji-vs16",
+    "text": "a️",
+    "cells": 1
+  },
+  {
+    "id": "mixed",
+    "text": "한a👩‍💻🇰🇷✓",
+    "cells": 8
+  }
+]

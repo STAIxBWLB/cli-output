@@ -33,9 +33,25 @@ Set `ReportOptions.split: "codepoint"` or pass `"codepoint"` as the sixth argume
 
 The `drop-cr` sanitizer in `fixtures/v1/report/compat.json` removes every carriage return. The fixture’s `reportOptions` object supplies the optional third argument to `Report`.
 
+## Rust
+
+Use Rust 1.93 or later and depend on the crate from an exact Git release tag
+that includes the Rust implementation.
+
+```toml
+[dependencies]
+staix-cli-output = { git = "https://github.com/STAIxBWLB/cli-output", tag = "<release-tag>" }
+```
+
+The crate embeds the same tokens and runs the same fixtures as the Bun package.
+The [consumer example](rust/consumer/src/main.rs) shows how to build and render a
+report. Resolve color independently for each output stream using
+`stream_env` and `resolve_color`.
+Grapheme wrapping currently omits Indic conjunct joining.
+
 ## Vendoring tokens and fixtures
 
-For a non-Bun implementation, copy `tokens/v1.json` and `fixtures/v1/` from an exact release tag, preserving paths. Record the tag alongside the copies. Verify each vendored file against that tag with `git show <tag>:<path>` and a SHA-256 comparison, and check the complete file list as well as the checksums. Run all fixtures in the consumer's tests.
+For implementations in other languages, copy `tokens/v1.json` and `fixtures/v1/` from an exact release tag, preserving paths. Record the tag alongside the copies. Verify each vendored file against that tag with `git show <tag>:<path>` and a SHA-256 comparison, and check the complete file list as well as the checksums. Run all fixtures in the consumer's tests.
 
 ## Versions
 

@@ -7,6 +7,12 @@ import errors from "../fixtures/v1/error-line.json";
 import texts from "../fixtures/v1/text.json";
 import wraps from "../fixtures/v1/wrap.json";
 import spanWraps from "../fixtures/v1/span-wrap.json";
+import widths from "../fixtures/v1/width.json";
+const reports = readdirSync(new URL("../fixtures/v1/report/", import.meta.url)).filter(f => f.endsWith(".json"));
+const fixtureCount = [colors, markers, errors, texts, wraps, spanWraps, widths, reports]
+  .reduce((count, cases) => count + cases.length, 0);
+console.log("fixture cases: " + fixtureCount);
+for (const c of widths) test("width " + c.id, () => expect(cellWidth(c.text)).toBe(c.cells));
 for (const c of colors) test(`color ${c.id}`, () => {
   const actual = resolveColor(c.flag, c.env, "tool");
   if ("expectedError" in c) expect(actual).toEqual(new Error(c.expectedError));
@@ -26,7 +32,7 @@ for (const c of spanWraps) test(`span wrap ${c.id}`, () => {
   expect<unknown>(lines).toEqual(c.expected);
   expect(lines.map(line => paint(line, true, c.styles))).toEqual(c.colored);
 });
-for (const file of readdirSync(new URL("../fixtures/v1/report/", import.meta.url)).filter(f => f.endsWith(".json"))) {
+for (const file of reports) {
   const fixture = await Bun.file(new URL(`../fixtures/v1/report/${file}`, import.meta.url)).json();
   test(`report ${fixture.id}`, () => {
     const sanitize = fixture.input.sanitizer === "quote-headers" ? (text: string) => text.replace(/^(?=\s*(\[agent-hub\b|--- from ))/gim, "> ")
