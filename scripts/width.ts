@@ -1,5 +1,11 @@
 import { cellWidth } from "../src/index.ts";
 
+const ZWJ = "‍"; // U+200D
+const VS15 = "︎"; // U+FE0E
+const VS16 = "️"; // U+FE0F
+const KEYCAP = "⃣"; // U+20E3
+const COMBINING_ACUTE = "́"; // U+0301
+
 const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const joinsAt = (text: string, index: number) => segmenter.segment(text).containing(index)!.index < index;
 const ranges: [number, number, number, number][] = [];
@@ -9,22 +15,25 @@ const names = ["", "Cr", "Lf", "Control", "Extend", "Zwj", "Regional", "Prepend"
 const classOf = (char: string, cp: number) => {
   if (char === "\r") return 1;
   if (char === "\n") return 2;
-  if (char === "‍") return 5;
+  if (char === ZWJ) return 5;
+  // Apple ICU tailors a few private-use characters as Extend. Generate
+  // Unicode's default Other class for private-use characters on every host.
+  if (/\p{Private_Use}/u.test(char)) return 0;
   if (/\p{Regional_Indicator}/u.test(char)) return 6;
   if (cp >= 0xac00 && cp <= 0xd7a3) return (cp - 0xac00) % 28 ? 13 : 12;
   if (joinsAt(char + "ᄀ", char.length) && joinsAt("ᄀ" + char, 1) && !joinsAt("a" + char, 1)) return 9;
   if (joinsAt(char + "ᅡ", char.length) && joinsAt("ᅡ" + char, 1) && !joinsAt("a" + char, 1)) return 10;
   if (joinsAt(char + "ᆨ", char.length) && joinsAt("ᆨ" + char, 1) && !joinsAt("a" + char, 1)) return 11;
-  if (joinsAt("a" + char, 1)) return joinsAt("😀" + char + "‍😀", 3 + char.length) ? 4 : 8;
+  if (joinsAt("a" + char, 1)) return joinsAt("😀" + char + ZWJ + "😀", 3 + char.length) ? 4 : 8;
   if (joinsAt(char + "a", char.length)) return 7;
-  return joinsAt(char + "́", char.length) ? 0 : 3;
+  return joinsAt(char + COMBINING_ACUTE, char.length) ? 0 : 3;
 };
 for (let cp = 0; cp <= 0x10ffff; cp++) {
   if (cp >= 0xd800 && cp <= 0xdfff) continue;
   const char = String.fromCodePoint(cp);
   const width = cellWidth(char);
   const flags = classOf(char, cp) | (/\p{Extended_Pictographic}/u.test(char) ? 16 : 0) |
-    (cellWidth(char + "️") > width ? 32 : 0) | (/\p{Emoji_Modifier_Base}/u.test(char) ? 64 : 0) |
+    (cellWidth(char + VS16) > width ? 32 : 0) | (/\p{Emoji_Modifier_Base}/u.test(char) ? 64 : 0) |
     (cp >= 0x203c && /\p{Emoji}/u.test(char) ? 128 : 0);
   const previous = ranges.at(-1);
   if (previous && previous[1] === cp - 1 && previous[2] === width && previous[3] === flags) previous[1] = cp;
@@ -39,12 +48,13 @@ const examples = {
   "ansi-sgr": "a\x1b[31mb",
   "ansi-character-set": "a\x1b(Bb",
   "ansi-c1-osc": "a" + String.fromCodePoint(157) + "0;title\x07b", hangul: "한글", "hangul-jamo": "각", "jamo-v": "ᅡ", "jamo-t": "ᆨ",
-  ambiguous: "✓ ✗ ⚠ → ▸", combining: "á", "combining-only": "́",
-  "emoji-zwj": "👩‍💻", "emoji-family": "👨‍👩‍👧‍👦", flag: "🇰🇷", regional: "🇰",
-  "flag-and-regional": "🇰🇷🇺", vs16: "✈️", vs15: "✈︎", keycap: "1️⃣",
-  modifier: "👩🏻", "detached-modifier": "😀🏻", "separated-modifier": "👨́🏻",
-  "emoji-with-trailing-joiner": "☀‍", "regional-with-mark": "🇰́",
-  "keycap-after-vs16": "©️⃣", "keycap-after-combining-mark": "á⃣", "non-emoji-vs16": "a️", mixed: "한a👩‍💻🇰🇷✓",
+  ambiguous: "✓ ✗ ⚠ → ▸", combining: "a" + COMBINING_ACUTE, "combining-only": COMBINING_ACUTE,
+  "emoji-zwj": ["👩", "💻"].join(ZWJ), "emoji-family": ["👨", "👩", "👧", "👦"].join(ZWJ), flag: "🇰🇷", regional: "🇰",
+  "flag-and-regional": "🇰🇷🇺", vs16: "✈" + VS16, vs15: "✈" + VS15, keycap: "1" + VS16 + KEYCAP,
+  modifier: "👩🏻", "detached-modifier": "😀🏻", "separated-modifier": "👨" + COMBINING_ACUTE + "🏻",
+  "emoji-with-trailing-joiner": "☀" + ZWJ, "regional-with-mark": "🇰" + COMBINING_ACUTE,
+  "keycap-after-vs16": "©" + VS16 + KEYCAP, "keycap-after-combining-mark": "a" + COMBINING_ACUTE + KEYCAP,
+  "non-emoji-vs16": "a" + VS16, mixed: "한a👩" + ZWJ + "💻🇰🇷✓",
 };
 for (const [path, contents] of [
   ["../rust/src/width_data.rs", output],

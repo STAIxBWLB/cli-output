@@ -2,6 +2,7 @@
 //!
 //! Grapheme segmentation supports the standard terminal clusters, including
 //! Hangul, emoji sequences and flags. Indic conjunct joining is currently omitted.
+//! Private-use characters use the default Unicode grapheme break class.
 
 mod color;
 mod report;

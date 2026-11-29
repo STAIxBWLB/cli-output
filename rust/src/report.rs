@@ -9,11 +9,13 @@ use crate::{
 };
 use serde::Deserialize;
 
+pub type Sanitizer = dyn Fn(&str) -> String;
+
 #[derive(Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
-pub struct ReportOptions<'a> {
+pub struct ReportOptions {
     #[serde(skip)]
-    pub sanitize: Option<&'a dyn Fn(&str) -> String>,
+    pub sanitize: Option<Box<Sanitizer>>,
     pub styles: Styles,
     pub wrap_next: Option<bool>,
     pub sanitize_first: bool,
@@ -113,15 +115,15 @@ pub struct Counts {
 }
 
 #[derive(Default)]
-pub struct Report<'a> {
-    pub columns: Option<i32>,
+pub struct Report {
+    pub columns: Option<usize>,
     pub ascii: bool,
-    pub options: ReportOptions<'a>,
+    pub options: ReportOptions,
     out: Vec<Vec<Span>>,
 }
 
-impl<'a> Report<'a> {
-    pub fn new(columns: Option<i32>, ascii: bool, options: ReportOptions<'a>) -> Self {
+impl Report {
+    pub fn new(columns: Option<usize>, ascii: bool, options: ReportOptions) -> Self {
         Self {
             columns,
             ascii,
@@ -131,7 +133,7 @@ impl<'a> Report<'a> {
     }
 
     fn clean(&self, raw: &str) -> String {
-        match self.options.sanitize {
+        match self.options.sanitize.as_deref() {
             Some(sanitize) if self.options.sanitize_first => terminal_text(&sanitize(raw), false),
             Some(sanitize) => terminal_text(&sanitize(&terminal_text(raw, false)), false),
             None => terminal_text(raw, false),
@@ -164,7 +166,7 @@ impl<'a> Report<'a> {
     fn wrap_text(
         &self,
         text: &str,
-        columns: Option<i32>,
+        columns: Option<usize>,
         keep_tokens_whole: bool,
     ) -> Result<Vec<String>, String> {
         let chunk = |value: &str| {
@@ -195,11 +197,7 @@ impl<'a> Report<'a> {
             Some(columns) => self
                 .wrap_text(
                     &text,
-                    Some(
-                        columns
-                            .saturating_sub(reserved.min(i32::MAX as usize) as i32)
-                            .max(10),
-                    ),
+                    Some(columns.saturating_sub(reserved).max(10)),
                     self.options.keep_tokens_whole,
                 )
                 .expect("fit has a positive width"),
@@ -436,7 +434,7 @@ struct TableGeometry {
 
 impl TableGeometry {
     fn new(
-        report: &Report<'_>,
+        report: &Report,
         head: &[impl AsRef<str>],
         rows: &[Vec<TableCell>],
         flexible: usize,
@@ -533,7 +531,7 @@ impl TableGeometry {
                 let limit = match options.column_caps.as_ref().and_then(|caps| caps[i]) {
                     Some(ColumnCap::Cells(cells)) => cells,
                     Some(ColumnCap::Relative(RelativeCap::Third)) => {
-                        (report.columns.unwrap_or(96) / 3).max(24) as usize
+                        (report.columns.unwrap_or(96) / 3).max(24)
                     }
                     None if i == flexible => natural,
                     None => 32,
@@ -545,7 +543,7 @@ impl TableGeometry {
             .columns
             .filter(|_| options.widths.is_none() && !columns.is_empty())
         {
-            let available = (width.max(0) as usize)
+            let available = width
                 .saturating_sub(indent.saturating_add(2 * (columns.len() - 1)))
                 .max(columns.len());
             let flex_at = columns.iter().position(|&i| i == flexible);
@@ -581,7 +579,7 @@ impl TableGeometry {
         })
     }
 
-    fn lines(&self, report: &Report<'_>, options: &TableOptions) -> Result<Vec<Vec<Span>>, String> {
+    fn lines(&self, report: &Report, options: &TableOptions) -> Result<Vec<Vec<Span>>, String> {
         let Some(last) = self.columns.len().checked_sub(1) else {
             return Ok(Vec::new());
         };
@@ -662,7 +660,7 @@ impl TableGeometry {
                 } else {
                     self.widths[n]
                 };
-                report.wrap_text(&self.headings[i], Some(table_width(width)?), false)
+                report.wrap_text(&self.headings[i], Some(width), false)
             })
             .collect::<Result<Vec<_>, String>>()?;
         let mut lines = assemble(&headings, None);
@@ -691,7 +689,7 @@ impl TableGeometry {
                     }
                     report.wrap_text(
                         value,
-                        Some(table_width(width)?),
+                        Some(width),
                         i == self.flexible && report.options.keep_tokens_whole,
                     )
                 })
@@ -702,11 +700,7 @@ impl TableGeometry {
     }
 }
 
-fn table_width(width: usize) -> Result<i32, String> {
-    i32::try_from(width).map_err(|_| "table width exceeds supported range".into())
-}
-
-fn flatten(report: &Report<'_>, text: &str, prewrapped: bool) -> String {
+fn flatten(report: &Report, text: &str, prewrapped: bool) -> String {
     let flat = text.replace(['\n', '\t'], " ");
     if prewrapped && text.contains('\t') {
         report.clean(&flat)
@@ -715,7 +709,7 @@ fn flatten(report: &Report<'_>, text: &str, prewrapped: bool) -> String {
     }
 }
 
-fn clip(report: &Report<'_>, value: &str, width: usize, split: Split) -> String {
+fn clip(report: &Report, value: &str, width: usize, split: Split) -> String {
     if cell_width(value) <= width {
         return value.to_owned();
     }

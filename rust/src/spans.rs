@@ -78,7 +78,7 @@ pub fn paint(spans: &[Span], color: bool, styles: &Styles) -> Result<String, Str
 
 pub fn wrap_spans(
     spans: &[Span],
-    columns: Option<i32>,
+    columns: Option<usize>,
     hang: usize,
 ) -> Result<Vec<Vec<Span>>, String> {
     let whole = terminal_text(
@@ -160,7 +160,7 @@ pub fn wrap_spans(
     .collect()
 }
 
-pub fn line_spans(text: &str, columns: Option<i32>) -> Result<Vec<Vec<Span>>, String> {
+pub fn line_spans(text: &str, columns: Option<usize>) -> Result<Vec<Vec<Span>>, String> {
     Ok(wrap(
         text,
         columns,
@@ -211,7 +211,7 @@ pub(crate) fn next_step_spans(
     text: &str,
     marker: &str,
     indent: usize,
-    columns: Option<i32>,
+    columns: Option<usize>,
 ) -> Vec<Vec<Span>> {
     let prefix = " ".repeat(indent);
     let plain = || {
@@ -223,14 +223,14 @@ pub(crate) fn next_step_spans(
     let Some(columns) = columns else {
         return plain();
     };
-    if text.contains('\n') || cell_width(&format!("{prefix}{marker}{text}")) as i32 <= columns {
+    if text.contains('\n') || cell_width(&format!("{prefix}{marker}{text}")) <= columns {
         return plain();
     }
     let words = command_words(text);
     if words.is_empty() {
         return plain();
     }
-    let room = (columns.saturating_sub((indent + cell_width(marker)) as i32)).max(1);
+    let room = columns.saturating_sub(indent + cell_width(marker)).max(1);
     let mut parts = Vec::new();
     let mut line = String::new();
     for word in words {
@@ -239,7 +239,7 @@ pub(crate) fn next_step_spans(
         } else {
             format!("{line} {word}")
         };
-        if !line.is_empty() && cell_width(&candidate) as i32 > room - 2 {
+        if !line.is_empty() && cell_width(&candidate).saturating_add(2) > room {
             parts.push(format!("{line} \\"));
             line = word.to_owned();
         } else {
@@ -279,7 +279,7 @@ pub fn error_spans(
     what: &str,
     why: &str,
     options: &ErrorOptions,
-    columns: Option<i32>,
+    columns: Option<usize>,
 ) -> Result<Vec<Vec<Span>>, String> {
     let mut message = format!(
         "{}: {}",
@@ -316,7 +316,7 @@ pub fn error_line(
     what: &str,
     why: &str,
     options: &ErrorOptions,
-    columns: Option<i32>,
+    columns: Option<usize>,
 ) -> Result<Vec<String>, String> {
     let styles = Styles::new();
     error_spans(tool, what, why, options, columns)?

@@ -3,6 +3,11 @@ mod data;
 
 use data::*;
 
+const ZERO_WIDTH_JOINER: char = '‍'; // U+200D
+const TEXT_VARIATION_SELECTOR: char = '︎'; // U+FE0E
+const EMOJI_VARIATION_SELECTOR: char = '️'; // U+FE0F
+const COMBINING_KEYCAP: char = '⃣'; // U+20E3
+
 #[derive(Clone, Copy)]
 struct Properties {
     width: usize,
@@ -152,15 +157,17 @@ fn cluster_width(cluster: &str) -> usize {
     let first = chars.next().expect("nonempty cluster");
     let base = Properties::of(first);
     let remaining = chars.as_str();
-    if first == '⃣' || remaining.contains('⃣') || (base.class() == REGIONAL && !remaining.is_empty())
+    if first == COMBINING_KEYCAP
+        || remaining.contains(COMBINING_KEYCAP)
+        || (base.class() == REGIONAL && !remaining.is_empty())
     {
         return 2;
     }
-    if base.flags & 128 != 0 && cluster.contains(|ch| skin_tone(ch) || ch == '‍') {
+    if base.flags & 128 != 0 && cluster.contains(|ch| skin_tone(ch) || ch == ZERO_WIDTH_JOINER) {
         return 2;
     }
-    if remaining.contains(['︎', '️']) {
-        return if base.flags & 32 != 0 && remaining.contains('️') {
+    if remaining.contains([TEXT_VARIATION_SELECTOR, EMOJI_VARIATION_SELECTOR]) {
+        return if base.flags & 32 != 0 && remaining.contains(EMOJI_VARIATION_SELECTOR) {
             2
         } else {
             base.width

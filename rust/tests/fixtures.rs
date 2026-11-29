@@ -156,11 +156,11 @@ fn quote_headers(text: &str) -> String {
 
 fn check_report(case: &Value) -> Result<(), String> {
     let input = &case["input"];
-    let mut options: ReportOptions<'_> = defaulted(&input["reportOptions"])?;
+    let mut options: ReportOptions = defaulted(&input["reportOptions"])?;
     options.styles = defaulted(&input["styles"])?;
     options.sanitize = match input["sanitizer"].as_str() {
-        Some("quote-headers") => Some(&quote_headers),
-        Some("drop-cr") => Some(&|text| text.replace('\r', "")),
+        Some("quote-headers") => Some(Box::new(quote_headers)),
+        Some("drop-cr") => Some(Box::new(|text| text.replace('\r', ""))),
         None => None,
         Some(name) => return Err(format!("unknown sanitizer {name}")),
     };

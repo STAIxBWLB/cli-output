@@ -126,21 +126,16 @@ pub(crate) fn segments(text: &str, split: Split) -> Box<dyn Iterator<Item = &str
 
 pub fn wrap(
     text: &str,
-    columns: Option<i32>,
+    columns: Option<usize>,
     options: WrapOptions<'_>,
 ) -> Result<Vec<String>, String> {
     let text = terminal_text(text, false).replace('\t', " ");
     let Some(columns) = columns else {
         return Ok(text.split('\n').map(str::to_owned).collect());
     };
-    if columns < 0 || (columns == 0 && matches!(options.split, Split::Grapheme)) {
-        return Err(match options.split {
-            Split::Codepoint => "wrap columns must be non-negative in codepoint mode",
-            Split::Grapheme => "wrap columns must be positive",
-        }
-        .into());
+    if columns == 0 && matches!(options.split, Split::Grapheme) {
+        return Err("wrap columns must be positive".into());
     }
-    let columns = columns as usize;
     let chunk = |value: &str| {
         terminal_text(
             &options
