@@ -52,7 +52,11 @@ for (const [path, contents] of [
 ] as const) {
   const file = Bun.file(new URL(path, import.meta.url));
   if (process.argv.includes("--check")) {
-    if (await file.text() !== contents) throw new Error(path + " is stale");
+    if (await file.text() !== contents) {
+      console.error(path + " is stale; run bun scripts/width.ts");
+      Bun.spawnSync(["diff", "-u", file.name!, "-"], { stdin: Buffer.from(contents), stdout: "inherit", stderr: "inherit" });
+      process.exitCode = 1;
+    }
   } else {
     await Bun.write(file, contents);
   }
