@@ -6,9 +6,12 @@ Notable changes to `@staix/cli-output`. During 0.x a breaking API or token chang
 
 - **Added**
   - Rust 1.93 crate `staix-cli-output` with the v1 tokens and shared conformance fixtures. (issue #41)
+- **Fixed**
+  - `terminalText` removes a stray ESC and the entire following character. When the character is outside the BMP, the result is now well-formed. (issue #44)
 - **For consumers running the fixtures**
   - Run `fixtures/v1/width.json` through the cell-width function and compare the result with each case's `cells` value.
   - Run `fixtures/v1/report/empty-style.json` to verify that empty style names use the default styling.
+  - Run the `esc-before-astral` case in `fixtures/v1/text.json` to verify that no lone surrogate remains.
 
 ## 0.1.4 - 2026-11-29
 
