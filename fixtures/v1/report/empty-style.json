@@ -1,0 +1,56 @@
+{
+  "id": "empty-style",
+  "input": {
+    "columns": 50,
+    "ascii": true,
+    "styles": {
+      "": "\u001b[35m",
+      "custom": "\u001b[36m"
+    },
+    "operations": [
+      {
+        "op": "table",
+        "head": [
+          "empty",
+          "styled"
+        ],
+        "rows": [
+          [
+            {
+              "text": "",
+              "style": ""
+            },
+            {
+              "text": "kept",
+              "style": "custom"
+            }
+          ]
+        ],
+        "options": {
+          "dropEmptyColumns": false
+        }
+      },
+      {
+        "op": "append",
+        "lines": [
+          [
+            {
+              "text": "plain span",
+              "style": ""
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "plain": [
+    "  EMPTY  STYLED",
+    "  -      kept",
+    "plain span"
+  ],
+  "colored": [
+    "  \u001b[34mEMPTY\u001b[0m  \u001b[34mSTYLED\u001b[0m",
+    "  \u001b[90m-    \u001b[0m  \u001b[36mkept\u001b[0m",
+    "plain span"
+  ]
+}

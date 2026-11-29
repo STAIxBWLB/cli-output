@@ -28,6 +28,10 @@ impl Span {
             ..Self::plain(text)
         }
     }
+    pub(crate) fn style_name(&self) -> Option<&str> {
+        self.style.as_deref().filter(|name| !name.is_empty())
+    }
+
     pub fn styled(text: impl Into<String>, style: impl Into<String>) -> Self {
         Self {
             style: Some(style.into()),
@@ -41,8 +45,7 @@ pub fn paint(spans: &[Span], color: bool, styles: &Styles) -> Result<String, Str
     for span in spans {
         let text = terminal_text(&span.text, false);
         let custom = span
-            .style
-            .as_ref()
+            .style_name()
             .and_then(|name| styles.get(name))
             .filter(|s| !s.is_empty());
         if let Some(sgr) = custom {

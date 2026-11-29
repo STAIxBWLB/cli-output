@@ -489,6 +489,9 @@ impl TableGeometry {
                             None => Span::default(),
                         };
                         span.text = report.clean(&span.text);
+                        if span.style_name().is_none() {
+                            span.style = None;
+                        }
                         if !(raw_last && i == flexible) {
                             span.text = flatten(report, &span.text, prewrapped);
                             if span.text.is_empty() && options.empty_cell != Some(EmptyCell::Blank)
