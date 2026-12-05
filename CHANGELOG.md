@@ -2,6 +2,13 @@
 
 Notable changes to `@staix/cli-output`. During 0.x a breaking API or token change is a minor release and anything else is a patch (#5). Each release is published from its `v<version>` tag through npm trusted publishing.
 
+## Unreleased
+
+- **Fixed**
+  - Rust grapheme wrapping and clipping keep Indic conjuncts together. (issue #48)
+- **Standard**
+  - Arabic Lam-Alef (لا) measures 2 cells. (issue #48)
+
 ## 0.1.5 - 2026-11-29
 
 - **Added**

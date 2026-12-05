@@ -40,6 +40,21 @@
     "cells": 0
   },
   {
+    "id": "lam-alef",
+    "text": "لا",
+    "cells": 2
+  },
+  {
+    "id": "indic-conjunct",
+    "text": "क्ष",
+    "cells": 2
+  },
+  {
+    "id": "indic-conjunct-vs16",
+    "text": "क्ष️",
+    "cells": 1
+  },
+  {
     "id": "ambiguous",
     "text": "✓ ✗ ⚠ → ▸",
     "cells": 9
