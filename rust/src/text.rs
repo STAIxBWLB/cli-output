@@ -193,3 +193,14 @@ pub fn wrap(
     }
     Ok(lines)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn whitespace_is_ecmascript_not_unicode() {
+        assert!(js_whitespace('\u{feff}'));
+        assert!(!js_whitespace('\u{85}'));
+    }
+}
