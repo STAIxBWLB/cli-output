@@ -2,7 +2,7 @@
 
 Notable changes to `@staix/cli-output`. During 0.x a breaking API or token change is a minor release and anything else is a patch (#5). Each release is published from its `v<version>` tag through npm trusted publishing.
 
-## Unreleased
+## 0.1.7 - 2026-12-05
 
 - **Standard**
   - Layout trims and wraps at ECMAScript whitespace after terminal-text sanitizing: a leading U+FEFF is trimmed where a line wraps, and U+0085 is removed as a C1 control. Shared wrap fixtures cover both. (issue #51)
