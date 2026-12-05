@@ -47,7 +47,6 @@ The crate embeds the same tokens and runs the same fixtures as the Bun package.
 The [consumer example](rust/consumer/src/main.rs) shows how to build and render a
 report. Resolve color independently for each output stream using
 `stream_env` and `resolve_color`.
-Grapheme wrapping currently omits Indic conjunct joining.
 
 ## Vendoring tokens and fixtures
 

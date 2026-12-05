@@ -1,7 +1,7 @@
 //! CLI Output Standard v1.
 //!
 //! Grapheme segmentation supports the standard terminal clusters, including
-//! Hangul, emoji sequences and flags. Indic conjunct joining is currently omitted.
+//! Hangul, emoji sequences, flags and Indic conjuncts.
 //! Private-use characters use the default Unicode grapheme break class.
 
 mod color;
