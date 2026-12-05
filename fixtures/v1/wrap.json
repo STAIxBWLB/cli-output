@@ -27,6 +27,16 @@
     ]
   },
   {
+    "id": "myanmar-conjunct-over-width",
+    "input": "က္ကက္က",
+    "columns": 1,
+    "hang": 0,
+    "expected": [
+      "က္က",
+      "က္က"
+    ]
+  },
+  {
     "id": "indic-conjunct-extend-and-linkers",
     "input": "क्́‍ष्षx",
     "columns": 3,

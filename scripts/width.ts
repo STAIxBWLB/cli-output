@@ -4,6 +4,8 @@ const ZWJ = "‍"; // U+200D
 const VS15 = "︎"; // U+FE0E
 const VS16 = "️"; // U+FE0F
 const KEYCAP = "⃣"; // U+20E3
+const DEVANAGARI_KA = "क";
+const DEVANAGARI_KA_VIRAMA = "क्";
 const COMBINING_ACUTE = "́"; // U+0301
 
 const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
@@ -31,13 +33,25 @@ const classOf = (char: string, cp: number) => {
 // Probe the GB9c boundaries with Devanagari KA and VIRAMA as known
 // Consonant and Linker. The final KA breaks unless the intervening mark
 // is a Linker (first probe) or preserves an existing Linker (second probe).
-const indicFlags = (char: string, breakClass: number) => {
+const indicClass = (char: string, breakClass: number) => {
   if (breakClass === 4 || breakClass === 5) {
-    if (joinsAt("क" + char + "क", 1 + char.length)) return 1 << 9;
-    if (joinsAt("क्" + char + "क", 2 + char.length)) return 3 << 8;
+    if (joinsAt(DEVANAGARI_KA + char + DEVANAGARI_KA, 1 + char.length)) return 2;
+    if (joinsAt(DEVANAGARI_KA_VIRAMA + char + DEVANAGARI_KA, 2 + char.length)) return 3;
   }
   // An Other character can join after KA + VIRAMA only as a consonant.
-  if (breakClass === 0 && !/\p{Private_Use}/u.test(char) && joinsAt("क्" + char, 2)) return 1 << 8;
+  if (breakClass === 0 && !/\p{Private_Use}/u.test(char) && joinsAt(DEVANAGARI_KA_VIRAMA + char, 2)) return 1;
+  return 0;
+};
+// Bun's width engine can use different InCB classes from Intl.Segmenter.
+// A trailing keycap makes the final cluster two cells wide even when
+// it joins the first KA. A break leaves the first KA's width in the sum.
+const indicWidthClass = (char: string, breakClass: number, segmenterClass: number) => {
+  if (breakClass === 4 || breakClass === 5 || breakClass === 8) {
+    const suffix = DEVANAGARI_KA + KEYCAP;
+    if (cellWidth(DEVANAGARI_KA + char + suffix) === 2) return 2;
+    if (cellWidth(DEVANAGARI_KA_VIRAMA + char + suffix) === 2) return 3;
+  }
+  if (segmenterClass === 1 && cellWidth(DEVANAGARI_KA_VIRAMA + char + KEYCAP) === 2) return 1;
   return 0;
 };
 for (let cp = 0; cp <= 0x10ffff; cp++) {
@@ -45,7 +59,9 @@ for (let cp = 0; cp <= 0x10ffff; cp++) {
   const char = String.fromCodePoint(cp);
   const width = cellWidth(char);
   const breakClass = classOf(char, cp);
-  const flags = breakClass | indicFlags(char, breakClass) | (/\p{Extended_Pictographic}/u.test(char) ? 16 : 0) |
+  const indic = indicClass(char, breakClass);
+  const indicWidth = indicWidthClass(char, breakClass, indic);
+  const flags = breakClass | (indic << 8) | (indicWidth << 10) | (/\p{Extended_Pictographic}/u.test(char) ? 16 : 0) |
     (cellWidth(char + VS16) > width ? 32 : 0) | (/\p{Emoji_Modifier_Base}/u.test(char) ? 64 : 0) |
     (cp >= 0x203c && /\p{Emoji}/u.test(char) ? 128 : 0);
   const previous = ranges.at(-1);
@@ -62,6 +78,9 @@ const examples = {
   "ansi-character-set": "a\x1b(Bb",
   "ansi-c1-osc": "a" + String.fromCodePoint(157) + "0;title\x07b", hangul: "한글", "hangul-jamo": "각", "jamo-v": "ᅡ", "jamo-t": "ᆨ",
   "lam-alef": "لا", "indic-conjunct": "क्ष", "indic-conjunct-vs16": "क्ष" + VS16,
+  "myanmar-conjunct-vs16": "က္က" + VS16,
+  "indic-width-unrecognized-linker": "क᩠क" + VS16,
+  "indic-width-unrecognized-linker-as-extend": "क्᩠क" + VS16,
   ambiguous: "✓ ✗ ⚠ → ▸", combining: "a" + COMBINING_ACUTE, "combining-only": COMBINING_ACUTE,
   "emoji-zwj": ["👩", "💻"].join(ZWJ), "emoji-family": ["👨", "👩", "👧", "👦"].join(ZWJ), flag: "🇰🇷", regional: "🇰",
   "flag-and-regional": "🇰🇷🇺", vs16: "✈" + VS16, vs15: "✈" + VS15, keycap: "1" + VS16 + KEYCAP,

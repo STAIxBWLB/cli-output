@@ -55,6 +55,21 @@
     "cells": 1
   },
   {
+    "id": "myanmar-conjunct-vs16",
+    "text": "က္က️",
+    "cells": 2
+  },
+  {
+    "id": "indic-width-unrecognized-linker",
+    "text": "क᩠क️",
+    "cells": 2
+  },
+  {
+    "id": "indic-width-unrecognized-linker-as-extend",
+    "text": "क्᩠क️",
+    "cells": 1
+  },
+  {
     "id": "ambiguous",
     "text": "✓ ✗ ⚠ → ▸",
     "cells": 9

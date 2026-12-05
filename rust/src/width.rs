@@ -8,10 +8,10 @@ const TEXT_VARIATION_SELECTOR: char = '︎'; // U+FE0E
 const EMOJI_VARIATION_SELECTOR: char = '️'; // U+FE0F
 const COMBINING_KEYCAP: char = '⃣'; // U+20E3
 
-const INDIC_MASK: u16 = 3 << 8;
-const INDIC_CONSONANT: u16 = 1 << 8;
-const INDIC_LINKER: u16 = 2 << 8;
-const INDIC_EXTEND: u16 = 3 << 8;
+const INDIC_MASK: u16 = 3;
+const INDIC_CONSONANT: u16 = 1;
+const INDIC_LINKER: u16 = 2;
+const INDIC_EXTEND: u16 = 3;
 
 #[derive(Clone, Copy)]
 struct Properties {
@@ -34,8 +34,8 @@ impl Properties {
         (self.flags & 15) as u8
     }
 
-    fn indic_class(self) -> u16 {
-        self.flags & INDIC_MASK
+    fn indic_class(self, shift: u32) -> u16 {
+        (self.flags >> shift) & INDIC_MASK
     }
 
     fn pictographic(self) -> bool {
@@ -54,6 +54,7 @@ fn skin_tone(ch: char) -> bool {
 // Bun's width engine joins a skin tone only immediately after a modifier base.
 // Intl.Segmenter keeps attached modifiers intact when wrapping.
 fn clusters(text: &str, for_width: bool) -> impl Iterator<Item = &str> {
+    let indic_shift = if for_width { 10 } else { 8 };
     let mut rest = text;
     std::iter::from_fn(move || {
         let mut chars = rest.char_indices();
@@ -64,10 +65,11 @@ fn clusters(text: &str, for_width: bool) -> impl Iterator<Item = &str> {
         let mut pictographic_zwj = false;
         // GB9c needs a consonant followed by at least one linker.
         // Extend characters preserve the state but cannot start the sequence.
-        let mut indic_consonant = left.indic_class() == INDIC_CONSONANT;
+        let mut indic_consonant = left.indic_class(indic_shift) == INDIC_CONSONANT;
         let mut indic_linker = false;
         for (index, ch) in chars {
             let right = Properties::of(ch);
+            let indic_class = right.indic_class(indic_shift);
             let (a, b) = (left.class(), right.class());
             let joined = if a == CR && b == LF {
                 true
@@ -80,7 +82,7 @@ fn clusters(text: &str, for_width: bool) -> impl Iterator<Item = &str> {
                     || (matches!(b, EXTEND | ZWJ | SPACING)
                         && (!for_width || !skin_tone(ch) || left.flags & 64 != 0))
                     || a == PREPEND
-                    || (indic_linker && right.indic_class() == INDIC_CONSONANT)
+                    || (indic_linker && indic_class == INDIC_CONSONANT)
                     || (pictographic_zwj && a == ZWJ && right.pictographic())
                     || (a == REGIONAL && b == REGIONAL && regional_count % 2 == 1)
             };
@@ -92,10 +94,10 @@ fn clusters(text: &str, for_width: bool) -> impl Iterator<Item = &str> {
             regional_count = if b == REGIONAL { regional_count + 1 } else { 0 };
             pictographic_zwj = b == ZWJ && pictographic_tail;
             pictographic_tail = right.pictographic() || (b == EXTEND && pictographic_tail);
-            match right.indic_class() {
+            match indic_class {
                 INDIC_LINKER => indic_linker = indic_consonant,
                 INDIC_EXTEND => {}
-                indic_class => {
+                _ => {
                     indic_consonant = indic_class == INDIC_CONSONANT;
                     indic_linker = false;
                 }
