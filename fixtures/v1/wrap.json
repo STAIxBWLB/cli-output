@@ -111,5 +111,24 @@
       "b",
       "c"
     ]
+  },
+  {
+    "id": "leading-bom-trimmed-at-wrap",
+    "input": "aaaa \ufeffbbb",
+    "columns": 4,
+    "hang": 0,
+    "expected": [
+      "aaaa",
+      "bbb"
+    ]
+  },
+  {
+    "id": "c1-next-line-removed-before-wrap",
+    "input": "aaa\u0085b",
+    "columns": 4,
+    "hang": 0,
+    "expected": [
+      "aaab"
+    ]
   }
 ]

@@ -98,6 +98,7 @@ Glyphs are semantic; each pairs with one role. Code uses named constants, never 
 - **Summary line** (check commands): the last line of stdout, `✗ 2 failed  ⚠ 3 warnings  ✓ 18 ok`, zero counts omitted, unknowns counted as `? 2 unknown`.
 - **Blank lines**: exactly one before each section, none after; never two in a row; no trailing blank line.
 - **Width**: on a TTY, wrap to the real terminal width. On a pipe, wrap only when `COLUMNS` is set; column caps still apply. Human output never truncates without `...` and a way to see the full value (`--json`, `--verbose` or a `show` subcommand).
+- **Whitespace**: layout sanitizes terminal text first, then trims and wraps at ECMAScript WhiteSpace and LineTerminator characters (JavaScript `\s`); only a line feed, with CR and CRLF normalized to it, starts a new line. Sanitizing removes C0 controls other than tab and line feed, DEL and the C1 controls (U+0080 to U+009F). U+FEFF counts as whitespace, so a leading U+FEFF is trimmed where a line wraps. U+0085 (next line) is a C1 control, so it is removed before layout and never breaks or ends a line, although Unicode classes it as whitespace.
 
 ## Messages
 
